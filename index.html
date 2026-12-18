@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeVein · Geostatistics, resource estimation and simulation for mining</title>
+<meta name="description" content="SafeVein is a geostatistical consultancy for mining and exploration companies: resource estimation, conditional simulation, uncertainty and risk analysis, drillhole spacing studies and independent model reviews.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3CclipPath id=%22m%22%3E%3Cpath d=%22M12 46 L28 20 L36 32 L41 25 L53 46 Z%22/%3E%3C/clipPath%3E%3Cpath d=%22M32 3 L59 15 V31 C59 47 47.5 57.5 32 61 C16.5 57.5 5 47 5 31 V15 Z%22 fill=%22%2327496d%22 stroke=%22%23e09a5f%22 stroke-width=%222.4%22/%3E%3Cpath d=%22M12 46 L28 20 L36 32 L41 25 L53 46 Z%22 fill=%22%23c8743a%22/%3E%3Cg clip-path=%22url%28%23m%29%22%3E%3Cpolygon points=%2210,47 48,21 52,26 14,52%22 fill=%22%231f6f68%22/%3E%3Cpolygon points=%2211,48 49,22 51,25 13,51%22 fill=%22%232a9d8f%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0f1f33; --brand:#1d3557; --brand-2:#27496d; --copper:#c8743a; --copper-2:#e09a5f;
+  --oxide:#2a9d8f; --oxide-soft:#dff3ef; --sand:#f7f1e8; --sand-2:#efe4d3; --card:#fff;
+  --ink:#1c2733; --muted:#5b6672; --line:#e7dccb;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sand);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:Montserrat,"Source Sans 3",sans-serif}
+a{color:var(--brand-2)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+header.top{position:sticky;top:0;z-index:30;background:rgba(15,31,51,.92);backdrop-filter:blur(8px)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:12px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:23px;color:#fff;text-decoration:none;letter-spacing:.3px}
+.logo b{color:var(--copper-2)}
+nav a{margin-left:20px;text-decoration:none;color:#dfe7ef;font-weight:600;font-size:15px}
+nav a:hover{color:#fff}
+.cta-mini{background:var(--copper);color:#fff!important;padding:9px 16px;border-radius:999px}
+@media(max-width:760px){nav a:not(.cta-mini){display:none}}
+
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--copper);color:#fff;text-decoration:none;font-weight:700;padding:14px 24px;border-radius:999px;border:0;font-size:17px;cursor:pointer;box-shadow:0 8px 22px rgba(200,116,58,.35);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(200,116,58,.45)}
+.btn.ghost{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.55);box-shadow:none}
+
+/* hero with live simulated field */
+.hero{position:relative;overflow:hidden;color:#fff;background:var(--night);min-height:min(88vh,720px);display:flex;align-items:center;padding:60px 0 90px}
+#field{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(15,31,51,.96) 0%,rgba(15,31,51,.86) 38%,rgba(15,31,51,.35) 70%,rgba(15,31,51,.15) 100%)}
+@media(max-width:760px){.hero::before{background:linear-gradient(180deg,rgba(15,31,51,.93),rgba(15,31,51,.8))}}
+.hero .wrap{position:relative;z-index:2;width:100%}
+.eyebrow{display:inline-block;background:rgba(42,157,143,.2);color:#9fe0d6;border:1px solid rgba(159,224,214,.4);padding:5px 14px;border-radius:999px;font-weight:700;font-size:14px;margin-bottom:18px}
+.hero h1{font-size:clamp(32px,5.4vw,56px);line-height:1.08;margin:0 0 18px;max-width:760px}
+.hero h1 em{font-style:normal;color:var(--copper-2)}
+.hero p.lead{font-size:clamp(18px,2.3vw,21px);color:#d6e0ea;max-width:620px;margin:0 0 30px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.real-tag{position:absolute;z-index:2;right:16px;bottom:18px;font-size:12.5px;color:#cfe0ea;background:rgba(15,31,51,.65);border:1px solid rgba(255,255,255,.15);padding:4px 10px;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 0}
+.chips span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 14px;border-radius:999px;font-size:14.5px;color:#e8eef4}
+
+section{padding:72px 0}
+.kicker{color:var(--oxide);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:13px;margin:0 0 8px}
+section h2{font-size:clamp(28px,4vw,40px);line-height:1.15;color:var(--brand);margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 34px;max-width:720px;font-size:18px}
+
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.svc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;transition:transform .2s,box-shadow .2s;overflow:hidden}
+.svc::after{content:"";position:absolute;left:0;top:0;height:5px;width:100%;background:linear-gradient(90deg,var(--copper),var(--oxide))}
+.svc:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(29,53,87,.12)}
+.ico{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:var(--oxide-soft);margin-bottom:14px}
+.svc h3{margin:0 0 6px;color:var(--brand);font-size:20px}
+.svc p{margin:0 0 10px;color:var(--muted);font-size:16px}
+.svc ul{margin:0;padding-left:18px;color:var(--ink);font-size:15px}
+
+/* demo */
+.demo-sec{background:var(--night);color:#fff}
+.demo-sec h2{color:#fff}.demo-sec .sub{color:#c9d6e2}.demo-sec .kicker{color:var(--copper-2)}
+.demo{display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:900px){.demo{grid-template-columns:1fr 1fr 1.15fr}}
+.panel{background:#162a42;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px}
+.panel h3{margin:0 0 4px;font-size:16px;color:#fff}
+.panel p.h{margin:0 0 12px;color:#b9c9d8;font-size:14.5px}
+.panel canvas{width:100%;aspect-ratio:1;border-radius:10px;display:block;image-rendering:auto;background:#0b1626}
+.legend{display:flex;justify-content:space-between;font-size:12.5px;color:#b9c9d8;margin-top:6px}
+.legend i{display:block;height:8px;border-radius:4px;margin-top:8px;grid-column:1/-1}
+.ctrl{margin:6px 0 16px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--copper)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:96px 1fr 92px;align-items:center;gap:10px;font-size:14.5px}
+.bar .t{height:16px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar .t span{display:block;height:100%;border-radius:8px;transition:width .3s}
+.bar b{text-align:right;font-family:"JetBrains Mono",monospace;font-weight:500;font-size:14px}
+.note{font-size:14.5px;color:#d6e0ea;background:rgba(224,154,95,.12);border:1px solid rgba(224,154,95,.35);border-radius:12px;padding:12px 14px;margin-top:16px}
+.fine{font-size:13.5px;color:#8fa3b8;margin-top:14px}
+.btn-sm{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:5px 12px;font:600 13px "Source Sans 3",sans-serif;cursor:pointer;float:right}
+
+.steps{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--copper),var(--copper-2));color:#fff;font:800 18px Montserrat,sans-serif;margin-bottom:12px}
+.step h3{margin:0 0 4px;font-size:18px;color:var(--brand)}
+.step p{margin:0;color:var(--muted);font-size:15.5px}
+
+.why{background:linear-gradient(135deg,var(--brand) 0%,#14405c 60%,#1f6f68 100%);color:#fff}
+.why h2{color:#fff}.why .sub{color:#cfe0ea}.why .kicker{color:#9fe0d6}
+.why .grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.why .item{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:24px}
+.why .item h3{margin:10px 0 6px;font-size:19px}
+.why .item p{margin:0;color:#d4e2ea;font-size:16px}
+
+.team{background:var(--sand-2)}
+.lead-pro{display:grid;gap:22px;grid-template-columns:1fr;align-items:center;background:var(--card);border-radius:22px;padding:28px;border:1px solid var(--line)}
+@media(min-width:780px){.lead-pro{grid-template-columns:auto 1fr}}
+.avatar{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--night)}
+.lead-pro h3{margin:0 0 4px;color:var(--brand);font-size:21px}
+.lead-pro .role{color:var(--copper);font-weight:700;margin:0 0 8px}
+.lead-pro p{margin:0 0 8px;color:var(--muted)}
+.net{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.net span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;color:var(--brand);font-weight:600}
+
+.faq-grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:820px){.faq-grid{grid-template-columns:1fr 1fr}}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+summary{font-weight:700;cursor:pointer;color:var(--brand)}
+details p{margin:10px 0 0;color:var(--muted)}
+.contact{background:linear-gradient(135deg,var(--copper) 0%,#a85a28 100%);color:#fff;border-radius:26px;padding:44px 28px;text-align:center}
+.contact h2{color:#fff;margin-bottom:8px}
+.contact p{color:#fbe8da;margin:0 auto 24px;max-width:600px;font-size:18px}
+.contact .btn{background:#fff;color:#8a4518;box-shadow:none}
+footer{padding:36px 0;color:#b8c6d4;background:var(--night);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.btn,.svc{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="sv-logo" viewBox="0 0 64 64"><clipPath id="sv-mt"><path d="M12 46 L28 20 L36 32 L41 25 L53 46 Z"/></clipPath><path d="M32 3 L59 15 V31 C59 47 47.5 57.5 32 61 C16.5 57.5 5 47 5 31 V15 Z" fill="#27496d" stroke="#e09a5f" stroke-width="2.4"/><path d="M12 46 L28 20 L36 32 L41 25 L53 46 Z" fill="#c8743a"/><g clip-path="url(#sv-mt)"><polygon points="10,47 48,21 52,26 14,52" fill="#1f6f68"/><polygon points="11,48 49,22 51,25 13,51" fill="#2a9d8f"/><line x1="12" y1="49.5" x2="50" y2="23.5" stroke="#9fe0d6" stroke-width="1"/><path d="M24 41.2l1.3-1 .9 1.1-1.3 1zM33 35l1.3-1 .9 1.1-1.3 1zM41 29.5l1.3-1 .9 1.1-1.3 1z" fill="#f2c98d"/></g><line x1="12" y1="46" x2="53" y2="46" stroke="#e09a5f" stroke-width="1.2" opacity=".7"/></symbol></defs></svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#"><svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><use href="#sv-logo"/></svg><span>Safe<b>Vein</b></span></a>
+    <nav>
+      <a href="#services">Services</a>
+      <a href="#uncertainty">Why simulate</a>
+      <a href="#process">Process</a>
+      <a href="#about">About</a>
+      <a class="cta-mini" href="#contact">Get in touch</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="eyebrow">Geostatistical consulting · Mining &amp; exploration</span>
+    <h1>Know your deposit, <em>and how sure you can be</em></h1>
+    <p class="lead">SafeVein builds resource models and conditional simulations for mining and exploration companies, so your team and your Qualified Person can decide with the uncertainty in plain view.</p>
+    <div class="ctas">
+      <a class="btn" href="#contact">Discuss your project →</a>
+      <a class="btn ghost" href="#uncertainty">See why simulation matters</a>
+    </div>
+    <div class="chips">
+      <span>📐 Kriging &amp; conditional simulation</span>
+      <span>🎯 Uncertainty &amp; risk</span>
+      <span>🛰️ Remote work, worldwide</span>
+      <span>🌎 English &amp; Spanish</span>
+    </div>
+  </div>
+  <span class="real-tag mono" id="realTag" aria-hidden="true">synthetic field · realization 1</span>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <p class="kicker reveal">Services</p>
+    <h2 class="reveal">From drillhole data to decisions you can defend</h2>
+    <p class="sub reveal">We work as an extension of your technical team: scoped studies with clear deliverables, reproducible workflows and documentation your Qualified Person can review.</p>
+    <div class="grid">
+      <div class="svc reveal"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2a9d8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg></div><h3>Resource estimation</h3><p>Block models built step by step and documented.</p><ul><li>Data validation and geological domaining</li><li>Compositing, capping and variography</li><li>Ordinary kriging and inverse distance</li><li>Validation: swath plots, global and local checks</li></ul></div>
+      <div class="svc reveal"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2a9d8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><h3>Conditional simulation</h3><p>Many equally likely versions of the deposit, all honouring your data.</p><ul><li>Sequential Gaussian and indicator simulation</li><li>Grade-tonnage curves with confidence intervals</li><li>Probability maps above cut-off</li><li>Inputs for mine planning and risk studies</li></ul></div>
+      <div class="svc reveal"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2a9d8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg></div><h3>Drillhole spacing studies</h3><p>How much more drilling is worth it before the next study stage.</p><ul><li>Spacing vs. uncertainty in tonnage and grade</li><li>Support for classification criteria</li><li>Infill program design</li></ul></div>
+      <div class="svc reveal"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2a9d8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11l2 2 4-4"/></svg></div><h3>Independent model review</h3><p>A second pair of eyes on an existing estimate before it goes public or to the board.</p><ul><li>Reproduction of key steps</li><li>Bias, smoothing and parameter checks</li><li>Written findings and recommendations</li></ul></div>
+      <div class="svc reveal"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2a9d8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div><h3>Data quality &amp; QA/QC</h3><p>Confidence in the database before anything is modelled.</p><ul><li>Standards, blanks and duplicates analysis</li><li>Database and survey validation</li><li>Clear issue log for the field team</li></ul></div>
+      <div class="svc reveal"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2a9d8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><h3>Reconciliation</h3><p>Comparing the model with what the mine and plant actually see.</p><ul><li>Model vs. grade control vs. plant</li><li>Diagnosis of systematic differences</li><li>Recommendations to update the model</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="uncertainty" class="demo-sec">
+  <div class="wrap">
+    <p class="kicker">Why simulate</p>
+    <h2>One estimate hides the range of outcomes</h2>
+    <p class="sub">A kriged model is a smooth best guess. Above a cut-off, that smoothing can over- or under-state tonnes and grade. Simulation shows the spread. Move the cut-off and compare.</p>
+    <div class="demo">
+      <div class="panel">
+        <h3>One realization <button class="btn-sm" id="nextReal" type="button">Next ▸</button></h3>
+        <p class="h">Copper grade, 40 × 40 blocks · <span id="realNo">#1 of 60</span></p>
+        <canvas id="cReal" width="200" height="200" aria-label="Simulated grade map"></canvas>
+        <div class="legend"><span>0.1 % Cu</span><span>grade</span><span>2 % Cu</span></div>
+      </div>
+      <div class="panel">
+        <h3>Probability above cut-off</h3>
+        <p class="h">Share of the 60 realizations in which each block is ore.</p>
+        <canvas id="cProb" width="200" height="200" aria-label="Probability map"></canvas>
+        <div class="legend"><span>0 %</span><span>probability</span><span>100 %</span></div>
+      </div>
+      <div class="panel">
+        <div class="ctrl"><label for="cut"><span>Cut-off grade</span><span class="mono" id="cutV">0.50 % Cu</span></label><input id="cut" type="range" min="0.2" max="1.2" step="0.05" value="0.5"></div>
+        <h3>Tonnes above cut-off (Mt)</h3>
+        <p class="h">Smoothed estimate vs. the simulated range.</p>
+        <div class="bars" id="bars"></div>
+        <div class="note" id="msg"></div>
+        <p class="fine">Illustrative synthetic data generated in your browser; not a real deposit. Block tonnage 27 kt.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <p class="kicker reveal">Process</p>
+    <h2 class="reveal">Four steps, fixed scope</h2>
+    <p class="sub reveal">You know what will be delivered, when, and at what cost before we start.</p>
+    <div class="steps">
+      <div class="step reveal"><h3>Scoping call</h3><p>We review your data, the study stage and the decision the work must support. Under NDA if you prefer.</p></div>
+      <div class="step reveal"><h3>Data review</h3><p>Validation, domains and statistics. Issues are logged and agreed before modelling.</p></div>
+      <div class="step reveal"><h3>Modelling</h3><p>Estimation and/or simulation with reproducible scripts and checkpoints with your team.</p></div>
+      <div class="step reveal"><h3>Report &amp; handover</h3><p>Technical memo, figures, block model and the code or parameter files to reproduce it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <div class="wrap">
+    <p class="kicker reveal">Why SafeVein</p>
+    <h2 class="reveal">Rigour without the overhead</h2>
+    <p class="sub reveal">Focused geostatistics for teams that need it done well, on time, and explained clearly.</p>
+    <div class="grid">
+      <div class="item reveal"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9fe0d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg><h3>Reproducible</h3><p>Every number traces back to data, parameters and code you receive with the report.</p></div>
+      <div class="item reveal"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9fe0d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/></svg><h3>Built for your QP</h3><p>Work is documented so your Qualified or Competent Person can review it and take responsibility for public reporting.</p></div>
+      <div class="item reveal"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9fe0d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><h3>Remote and flexible</h3><p>Based in Chile, working with teams in the Americas, Australia and Europe. Overlapping hours with most time zones.</p></div>
+      <div class="item reveal"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9fe0d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h3>Confidential</h3><p>Your data is used only for your project. We sign your NDA before receiving anything.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="team">
+  <div class="wrap">
+    <p class="kicker reveal">About</p>
+    <h2 class="reveal">Who you will work with</h2>
+    <div class="lead-pro reveal">
+      <div class="avatar"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#sv-logo"/></svg></div>
+      <div>
+        <h3>Lead geostatistician</h3>
+        <p class="role">MSc in Geostatistics · Project engineer in Chilean mining</p>
+        <p>SafeVein is led by a geostatistician with an MSc in geostatistics and hands-on experience in mining projects in the Atacama region of Chile, one of the world's major copper districts. Each project has a single technical lead who is your contact from scoping to handover.</p>
+        <p>For larger scopes we bring in trusted specialists from our network.</p>
+      </div>
+    </div>
+    <div class="net reveal"><span>Geologists</span><span>Mining engineers</span><span>Geostatisticians</span><span>Geotechnical engineers</span><span>Environmental engineers</span><span>Drone survey &amp; GIS</span></div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <p class="kicker reveal">FAQ</p>
+    <h2 class="reveal">Common questions</h2>
+    <div class="faq-grid" style="margin-top:24px">
+      <details class="reveal"><summary>Do you sign NI 43-101 or JORC reports?</summary><p>No. We prepare the geostatistical work and its documentation; your Qualified or Competent Person reviews it and signs any public disclosure.</p></details>
+      <details class="reveal"><summary>What data do you need to start?</summary><p>Collars, surveys, assays and geology logs (CSV or a database export), plus any wireframes or domain interpretation you already have.</p></details>
+      <details class="reveal"><summary>Which commodities?</summary><p>Mainly copper, gold and polymetallic deposits, porphyry, IOCG and vein systems. Ask us about others.</p></details>
+      <details class="reveal"><summary>How is the work priced?</summary><p>Fixed price per stage after the scoping call, or a daily rate for open-ended support.</p></details>
+      <details class="reveal"><summary>What do we receive?</summary><p>A technical memo with figures, the block model or realizations in your preferred format, and the scripts or parameter files used.</p></details>
+      <details class="reveal"><summary>Do you work in Spanish?</summary><p>Yes. Reports and meetings in English or Spanish.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="contact" style="padding-top:0">
+  <div class="wrap">
+    <div class="contact reveal">
+      <div style="display:flex;justify-content:center;margin-bottom:14px"><svg width="84" height="84" viewBox="0 0 64 64" aria-hidden="true"><use href="#sv-logo"/></svg></div>
+      <h2>Tell us about your project</h2>
+      <p>Send a short description of the deposit, the data available and the decision you need to support. We reply within two business days.</p>
+      <a class="btn js-mail" href="#contact">Email SafeVein</a>
+      <p id="mail-pending" style="margin:16px auto 0;font-size:15px" hidden>Contact email available soon.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="logo" style="font-size:24px"><svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><use href="#sv-logo"/></svg><span>Safe<b>Vein</b><small style="display:block;font:600 13px 'Source Sans 3',sans-serif;color:#b8c6d4;letter-spacing:.5px">Geostatistics for mining &amp; exploration</small></span></div>
+    <span>© <span id="yr"></span> SafeVein · Copiapó, Chile</span>
+  </div>
+</footer>
+
+<script>
+// Config: contact email. Empty = button hidden.
+const EMAIL = "";
+
+// ---- Gaussian random fields (moving-average of white noise, separable blur) ----
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function blur1(a,w,h,rad,horiz){const R=Math.ceil(rad*2),k=[];let s=0;for(let i=-R;i<=R;i++){const x=Math.exp(-i*i/(2*rad*rad));k.push(x);s+=x}const o=new Float32Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let acc=0;for(let i=-R;i<=R;i++){let xx=horiz?x+i:x,yy=horiz?y:y+i;xx=(xx+w)%w;yy=(yy+h)%h;acc+=a[yy*w+xx]*k[i+R]}o[y*w+x]=acc/s}return o}
+function field(w,h,rad,r){let a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=gauss(r);a=blur1(blur1(a,w,h,rad,true),w,h,rad,false);
+  let m=0,v=0;for(const x of a)m+=x;m/=a.length;for(const x of a)v+=(x-m)**2;v=Math.sqrt(v/a.length);for(let i=0;i<a.length;i++)a[i]=(a[i]-m)/v;return a}
+// colour ramp: night → teal → sand → copper → gold
+const STOPS=[[0,[15,31,51]],[.3,[31,111,104]],[.55,[42,157,143]],[.75,[224,154,95]],[.9,[200,116,58]],[1,[242,201,141]]];
+function ramp(t){t=Math.max(0,Math.min(1,t));for(let i=1;i<STOPS.length;i++)if(t<=STOPS[i][0]){const[a,c0]=STOPS[i-1],[b,c1]=STOPS[i],f=(t-a)/(b-a);return c0.map((c,j)=>c+(c1[j]-c)*f)}return STOPS.at(-1)[1]}
+function paint(cv,vals,w,h,map){const c=cv.getContext("2d"),off=document.createElement("canvas");off.width=w;off.height=h;const o=off.getContext("2d"),im=o.createImageData(w,h);
+  for(let i=0;i<w*h;i++){const[r,g,b]=ramp(map(vals[i]));im.data[i*4]=r;im.data[i*4+1]=g;im.data[i*4+2]=b;im.data[i*4+3]=255}o.putImageData(im,0,0);
+  c.imageSmoothingEnabled=true;c.drawImage(off,0,0,cv.width,cv.height)}
+
+// ---- hero: two fields morph into each other (cos/sin mix keeps the field Gaussian) ----
+(function(){const cv=document.getElementById("field"),W=96,H=54,r=rng(7),tag=document.getElementById("realTag");
+  let A=field(W,H,4,r),B=field(W,H,4,r),n=1;const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){cv.width=cv.clientWidth/2;cv.height=cv.clientHeight/2}size();addEventListener("resize",size);
+  const z=new Float32Array(W*H);let t0=performance.now();
+  function frame(now){const th=((now-t0)/6000)*Math.PI/2;if(th>=Math.PI/2){A=B;B=field(W,H,4,r);t0=now;n++;tag.textContent="synthetic field · realization "+n}
+    const c=Math.cos(Math.min(th,Math.PI/2)),s=Math.sin(Math.min(th,Math.PI/2));for(let i=0;i<z.length;i++)z[i]=c*A[i]+s*B[i];
+    paint(cv,z,W,H,v=>(v+2.4)/4.8);if(!still&&!document.hidden)requestAnimationFrame(frame);else if(!still)setTimeout(()=>requestAnimationFrame(frame),500)}
+  still?paint(cv,A,W,H,v=>(v+2.4)/4.8):requestAnimationFrame(frame)})();
+
+// ---- demo: 60 lognormal realizations, E-type vs. simulated tonnage ----
+const N=40,NR=60,BT=0.027,MU=Math.log(0.45),SG=0.65,rr=rng(2026);
+// common component = what the drilling already tells us; residual = what it cannot (conditioning stand-in)
+const Z0=field(N,N,3.5,rr),CA=Math.sqrt(0.7),CB=Math.sqrt(0.3);
+const reals=[];for(let k=0;k<NR;k++){const e=field(N,N,1.6,rr);reals.push(Z0.map((z,i)=>Math.exp(MU+SG*(CA*z+CB*e[i]))))}
+const etype=new Float32Array(N*N);for(const g of reals)for(let i=0;i<g.length;i++)etype[i]+=g[i]/NR;
+const gmap=v=>(Math.log(v)-Math.log(0.1))/(Math.log(2)-Math.log(0.1));
+let cur=0;const cReal=document.getElementById("cReal"),cProb=document.getElementById("cProb");
+function showReal(){paint(cReal,reals[cur],N,N,gmap);document.getElementById("realNo").textContent=`#${cur+1} of ${NR}`}
+document.getElementById("nextReal").onclick=()=>{cur=(cur+1)%NR;showReal()};
+const fmt=x=>x.toFixed(1);
+function update(){const cut=+document.getElementById("cut").value;document.getElementById("cutV").textContent=cut.toFixed(2)+" % Cu";
+  const prob=new Float32Array(N*N),ts=[];for(const g of reals){let n=0;for(let i=0;i<g.length;i++)if(g[i]>=cut){n++;prob[i]+=1/NR}ts.push(n*BT)}
+  paint(cProb,prob,N,N,v=>v);ts.sort((a,b)=>a-b);const q=p=>ts[Math.round(p*(NR-1))];
+  let ne=0;for(const v of etype)if(v>=cut)ne++;const est=ne*BT,mx=Math.max(est,q(.9))*1.15||1;
+  const rows=[["Smoothed estimate",est,"var(--copper-2)"],["Simulated P10",q(.1),"#9fe0d6"],["Simulated P50",q(.5),"var(--oxide)"],["Simulated P90",q(.9),"#1f6f68"]];
+  document.getElementById("bars").innerHTML=rows.map(([l,v,c])=>`<div class="bar"><span>${l}</span><div class="t"><span style="width:${(v/mx*100).toFixed(1)}%;background:${c}"></span></div><b>${fmt(v)} Mt</b></div>`).join("");
+  const d=(est-q(.5))/q(.5)*100;
+  document.getElementById("msg").innerHTML=Math.abs(d)<5?`At this cut-off the smoothed estimate is close to the simulated median, but the P10–P90 range still spans <b>${fmt(q(.1))}–${fmt(q(.9))} Mt</b>.`:
+    `At ${cut.toFixed(2)} % Cu the smoothed estimate is <b>${Math.abs(d).toFixed(0)} % ${d>0?"above":"below"}</b> the simulated median. Simulation shows the realistic range: <b>${fmt(q(.1))}–${fmt(q(.9))} Mt</b>.`}
+document.getElementById("cut").addEventListener("input",update);showReal();update();
+
+// ---- misc ----
+document.querySelectorAll(".js-mail").forEach(a=>{if(EMAIL){a.href="mailto:"+EMAIL+"?subject="+encodeURIComponent("Project enquiry")}else a.hidden=true});
+if(!EMAIL)document.getElementById("mail-pending").hidden=false;
+document.getElementById("yr").textContent=new Date().getFullYear();
+const io="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12}):null;
+document.querySelectorAll(".reveal").forEach(el=>io?io.observe(el):el.classList.add("in"));
+</script>
+</body>
+</html>
